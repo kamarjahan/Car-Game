@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENGINE WARS — Build. Tune. Dominate.</title>
+
+  <!-- Google Fonts: Orbitron (Display), Rajdhani (Technical UI), Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'sans-serif'],
+            tech: ['Rajdhani', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            nitro: {
+              orange: '#FF5500',
+              red: '#FF1E1E',
+              amber: '#FF9E00',
+              cyan: '#00F0FF',
+            },
+            carbon: {
+              950: '#07080A',
+              900: '#0C0E12',
+              850: '#12151C',
+              800: '#181C26',
+              700: '#242A38',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM AUTOMOTIVE & NITRO BUTTON STYLES
+       ========================================================================== */
+    :root {
+      --nitro-primary: #ff4d00;
+      --nitro-secondary: #ff1a1a;
+      --nitro-glow: rgba(255, 77, 0, 0.55);
+      --cyan-ready: #00e5ff;
+      --cyan-glow: rgba(0, 229, 255, 0.45);
+      --ease-mechanical: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body {
+      background-color: #07080a;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Carbon Fiber Weave Pattern */
+    .carbon-weave {
+      background-color: #0d1015;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    }
+
+    /* Brushed Gunmetal Card Surface */
+    .gunmetal-card {
+      background: linear-gradient(155deg, rgba(24, 28, 38, 0.92) 0%, rgba(12, 14, 18, 0.97) 100%);
+      box-shadow:
+        0 25px 60px -15px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+    }
+
+    /* Background Ambient Grid & Radial Glow */
+    .bg-telemetry-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    /* ==========================================================================
+       TACTILE NITRO DOWNLOAD BUTTON
+       ========================================================================== */
+    .nitro-btn-shell {
+      position: relative;
+      border-radius: 14px;
+      padding: 2px;
+      background: linear-gradient(135deg, #ff6a00 0%, #ff1e1e 50%, #3a1810 100%);
+      box-shadow:
+        0 10px 30px -5px rgba(255, 65, 0, 0.4),
+        0 0 0 1px rgba(255, 110, 40, 0.25);
+      transition: transform 0.28s var(--ease-mechanical), box-shadow 0.28s var(--ease-mechanical), background 0.4s ease;
+    }
+
+    .nitro-btn-shell:hover:not(.is-downloading):not(.is-complete) {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow:
+        0 16px 40px -4px rgba(255, 72, 0, 0.65),
+        0 0 24px rgba(255, 35, 35, 0.45);
+    }
+
+    .nitro-btn-shell:active:not(.is-downloading):not(.is-complete) {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    /* Completed State Shell */
+    .nitro-btn-shell.is-complete {
+      background: linear-gradient(135deg, #00f0ff 0%, #0088ff 60%, #0a2a38 100%);
+      box-shadow:
+        0 12px 35px -5px rgba(0, 229, 255, 0.45),
+        0 0 20px rgba(0, 229, 255, 0.25);
+    }
+
+    .nitro-btn-shell.is-complete:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow:
+        0 16px 44px -4px rgba(0, 229, 255, 0.65),
+        0 0 28px rgba(0, 229, 255, 0.4);
+    }
+
+    /* Inner Button Core */
+    .nitro-btn-core {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #1b1f29 0%, #101319 100%);
+      transition: background 0.3s ease;
+    }
+
+    /* Metallic Sheen Sweep on Hover */
+    .nitro-sheen {
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        105deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.14) 50%,
+        transparent 80%
+      );
+      transform: skewX(-22deg);
+      pointer-events: none;
+      transition: none;
+    }
+
+    .nitro-btn-shell:hover:not(.is-downloading) .nitro-sheen {
+      animation: sheenSweep 0.85s var(--ease-mechanical) forwards;
+    }
+
+    @keyframes sheenSweep {
+      0% { left: -120%; }
+      100% { left: 165%; }
+    }
+
+    /* Idle Revving Pulse on Turbo Icon */
+    .turbo-spin-idle {
+      transition: transform 0.6s var(--ease-mechanical);
+    }
+    .nitro-btn-shell:hover:not(.is-downloading) .turbo-spin-idle {
+      animation: turboSpool 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+    }
+
+    @keyframes turboSpool {
+      0% { transform: rotate(0deg) scale(1); }
+      100% { transform: rotate(135deg) scale(1.1); }
+    }
+
+    /* Active Downloading Turbo Fast Spin */
+    .turbo-spin-fast {
+      animation: turboRedline 0.45s linear infinite;
+    }
+
+    @keyframes turboRedline {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Micro RPM Equalizer Bars inside Button */
+    .rpm-bar {
+      width: 3px;
+      border-radius: 2px;
+      background: #374151;
+      transition: height 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nitro-btn-shell:hover:not(.is-downloading):not(.is-complete) .rpm-bar:nth-child(1) { height: 10px; background: #ff9e00; }
+    .nitro-btn-shell:hover:not(.is-downloading):not(.is-complete) .rpm-bar:nth-child(2) { height: 15px; background: #ff7b00; }
+    .nitro-btn-shell:hover:not(.is-downloading):not(.is-complete) .rpm-bar:nth-child(3) { height: 20px; background: #ff5500; box-shadow: 0 0 8px #ff5500; }
+    .nitro-btn-shell:hover:not(.is-downloading):not(.is-complete) .rpm-bar:nth-child(4) { height: 14px; background: #ff3300; }
+    .nitro-btn-shell:hover:not(.is-downloading):not(.is-complete) .rpm-bar:nth-child(5) { height: 22px; background: #ff1e1e; box-shadow: 0 0 10px #ff1e1e; }
+
+    /* Nitro Progress Fill Bar */
+    .nitro-progress-fill {
+      background: linear-gradient(90deg, #ff7b00 0%, #ff3300 65%, #ff0044 100%);
+      box-shadow: 0 0 16px rgba(255, 68, 0, 0.85);
+      transition: width 0.15s linear;
+    }
+
+    /* Celebratory Flash Animation on Completion */
+    @keyframes nitroFlash {
+      0% { opacity: 0.9; transform: scale(0.98); }
+      100% { opacity: 0; transform: scale(1.04); }
+    }
+    .completion-flash {
+      animation: nitroFlash 0.65s var(--ease-mechanical) forwards;
+    }
+
+    /* ==========================================================================
+       PURE CSS & SVG NITRO SPARK PARTICLES (GPU-Accelerated for Mobile)
+       ========================================================================== */
+    .css-spark-stage {
+      position: absolute;
+      inset: -18px;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 20;
+    }
+
+    .css-spark {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    @keyframes sparkBurst {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1.2);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--tx, 24px), var(--ty, -28px), 0) scale(0.2);
+      }
+    }
+
+    .spark-active {
+      animation: sparkBurst var(--dur, 0.65s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes progressTrailSpark {
+      0% {
+        opacity: 0.95;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--tx, -16px), var(--ty, -18px), 0) scale(0.15);
+      }
+    }
+
+    .is-downloading .trail-spark {
+      animation: progressTrailSpark 0.75s ease-out infinite;
+    }
+    .is-downloading .trail-spark:nth-child(2) { animation-delay: 0.22s; }
+    .is-downloading .trail-spark:nth-child(3) { animation-delay: 0.45s; }
+  </style>
+</head>
+<body class="min-h-screen bg-telemetry-grid flex flex-col justify-between selection:bg-nitro-orange selection:text-white">
+
+  <!-- Ambient Top Spotlight -->
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[380px] bg-gradient-to-b from-nitro-orange/15 via-nitro-red/5 to-transparent blur-3xl pointer-events-none -z-10"></div>
+
+  <!-- Top Minimal Telemetry Header -->
+  <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <!-- Inline SVG Brand Emblem (Twin-Piston + Gear Crest) -->
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-nitro-orange to-nitro-red p-[1.5px] shadow-lg shadow-nitro-orange/25">
+        <div class="w-full h-full bg-carbon-950 rounded-[10.5px] flex items-center justify-center">
+          <svg class="w-6 h-6 text-nitro-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M4.93 4.93l2.12 2.12m9.9 9.9l2.12 2.12M3 12h3m12 0h3M4.93 19.07l2.12-2.12m9.9-9.9l2.12-2.12" />
+            <circle cx="12" cy="12" r="4" class="fill-nitro-orange/20" />
+          </svg>
+        </div>
+      </div>
+      <div>
+        <span class="font-display font-extrabold tracking-wider text-lg sm:text-xl text-white">ENGINE <span class="text-nitro-orange">WARS</span></span>
+        <span class="hidden sm:inline-block ml-2 text-[11px] font-tech font-semibold uppercase tracking-widest px-2 py-0.5 rounded bg-white/5 text-gray-400 border border-white/10">Official Build</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 text-xs font-tech tracking-wider text-gray-400">
+      <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        ANDROID SERVERS ONLINE
+      </span>
+      <span class="hidden md:inline text-gray-600">|</span>
+      <span class="hidden md:inline text-gray-300">SEASON 04: MOBILE REDLINE</span>
+    </div>
+  </header>
+
+  <!-- Main Showcase Container -->
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 my-auto">
+    <div class="gunmetal-card rounded-3xl border border-white/10 p-5 sm:p-10 lg:p-12 relative overflow-hidden">
+
+      <!-- Decorative Corner Telemetry Accent -->
+      <div class="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-nitro-orange/10 via-transparent to-transparent pointer-events-none"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+
+        <!-- Left Column: Game Pitch & Core Pillars (7 Cols) -->
+        <div class="lg:col-span-7 space-y-5 sm:space-y-6 order-2 lg:order-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-nitro-orange/10 border border-nitro-orange/30 text-nitro-amber font-tech font-bold text-xs uppercase tracking-widest">
+            <svg class="w-3.5 h-3.5 text-nitro-orange" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+            </svg>
+            Android Exclusive &bull; 120 FPS Vulkan Engine
+          </div>
+
+          <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-5xl tracking-tight text-white leading-[1.1]">
+            FORGE YOUR BLOCK.<br />
+            <span class="bg-gradient-to-r from-nitro-amber via-nitro-orange to-nitro-red bg-clip-text text-transparent">
+              OWN THE QUARTER MILE.
+            </span>
+          </h1>
+
+          <p class="text-gray-400 text-sm sm:text-base leading-relaxed max-w-2xl">
+            Build engines bolt-by-bolt right on your Android device—from forged pistons and twin-scroll turbos to custom ECU fuel maps. Test your torque curve on the mobile dyno, then wager pink slips in multiplayer street circuits and 1,000+ HP drag strips.
+          </p>
+
+          <!-- Three Core Pillars -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+            <!-- Pillar 1: Engine Dyno & Tuning -->
+            <div class="rounded-2xl bg-carbon-900/90 border border-white/5 p-4 hover:border-nitro-orange/40 transition-colors">
+              <div class="w-9 h-9 rounded-lg bg-nitro-orange/15 text-nitro-orange flex items-center justify-center mb-3">
+                <!-- Piston / Engine SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="6" y="3" width="12" height="7" rx="1.5" />
+                  <path d="M9 10v5h6v-5M12 15v6M9 21h6" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3 class="font-tech font-bold text-base text-white tracking-wide uppercase">Dyno &amp; Tuning</h3>
+              <p class="text-xs text-gray-400 mt-1 leading-relaxed">240+ swappable engine internals, boost controllers &amp; AFR mapping.</p>
+            </div>
+
+            <!-- Pillar 2: Drag Strip -->
+            <div class="rounded-2xl bg-carbon-900/90 border border-white/5 p-4 hover:border-nitro-orange/40 transition-colors">
+              <div class="w-9 h-9 rounded-lg bg-nitro-red/15 text-nitro-red flex items-center justify-center mb-3">
+                <!-- Tachometer SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20a8 8 0 1 0-8-8" stroke-linecap="round" />
+                  <path d="M12 12l4-4" stroke-linecap="round" />
+                  <circle cx="12" cy="12" r="2" />
+                </svg>
+              </div>
+              <h3 class="font-tech font-bold text-base text-white tracking-wide uppercase">Drag Strip</h3>
+              <p class="text-xs text-gray-400 mt-1 leading-relaxed">Pro-tree staging, tire temperature prep, nitrous purge &amp; 1/4-mile runs.</p>
+            </div>
+
+            <!-- Pillar 3: Street Circuits -->
+            <div class="rounded-2xl bg-carbon-900/90 border border-white/5 p-4 hover:border-nitro-orange/40 transition-colors">
+              <div class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center mb-3">
+                <!-- Apex / Track SVG -->
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 19L10 5h4l6 14" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M12 8v3m0 4v3" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3 class="font-tech font-bold text-base text-white tracking-wide uppercase">Street Circuits</h3>
+              <p class="text-xs text-gray-400 mt-1 leading-relaxed">Midnight highway sprints, touge hairpins &amp; cross-lobby crew meets.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Android-First Interactive Download Module (5 Cols) -->
+        <div class="lg:col-span-5 order-1 lg:order-2">
+          <div class="carbon-weave rounded-2xl border border-white/10 p-5 sm:p-6 shadow-2xl relative">
+
+            <!-- Module Header & Live Android Badge -->
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2.5">
+                <!-- Android Robot Emblem -->
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2439 13.8533 7.8508 12 7.8508s-3.5902.3931-5.1367 1.0989L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3435-4.1021-2.6892-7.5743-6.1185-9.4396" />
+                  </svg>
+                </div>
+                <div>
+                  <span class="text-[11px] font-tech font-bold uppercase tracking-widest text-emerald-400 block">Android 10+ &bull; ARM64</span>
+                  <h2 class="font-display font-bold text-base sm:text-lg text-white tracking-wide">ANDROID RELEASE</h2>
+                </div>
+              </div>
+              <span id="statusBadge" class="px-2.5 py-1 rounded-md text-[11px] font-tech font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                Signed APK
+              </span>
+            </div>
+
+            <!-- Android Channel Selector Toggle: Direct APK vs Google Play -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-carbon-950/90 border border-white/5 mb-5" role="tablist" aria-label="Android Distribution Channel">
+              <button
+                type="button"
+                data-channel="apk"
+                class="channel-tab active flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-tech font-bold text-xs sm:text-sm uppercase tracking-wider transition-all bg-carbon-800 text-white border border-white/10 shadow cursor-pointer"
+              >
+                <!-- Direct APK Package SVG -->
+                <svg class="w-4 h-4 text-nitro-orange shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                  <line x1="12" y1="22.08" x2="12" y2="12" />
+                </svg>
+                Android APK
+              </button>
+
+              <button
+                type="button"
+                data-channel="playstore"
+                class="channel-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg font-tech font-bold text-xs sm:text-sm uppercase tracking-wider transition-all text-gray-400 hover:text-white border border-transparent cursor-pointer"
+              >
+                <!-- Google Play Triangle SVG -->
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 010 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.802 8.99l-2.303 2.303-8.635-8.635z" />
+                </svg>
+                Google Play
+              </button>
+            </div>
+
+            <!-- =================================================================
+                 HERO TACTILE ANDROID DOWNLOAD BUTTON WRAPPER
+                 ================================================================= -->
+            <div class="relative my-2">
+              <!-- Pure CSS GPU-Accelerated Nitro Spark Layer (Zero Canvas Overhead) -->
+              <div id="cssSparkStage" class="css-spark-stage" aria-hidden="true"></div>
+
+              <div id="nitroBtnShell" class="nitro-btn-shell select-none">
+                <div class="nitro-btn-core">
+                  <!-- Sheen Sweep Overlay -->
+                  <div class="nitro-sheen"></div>
+                  <!-- Completion Flash Overlay -->
+                  <div id="flashOverlay" class="hidden absolute inset-0 bg-nitro-cyan pointer-events-none z-20"></div>
+
+                  <!-- STATE 1: IDLE BUTTON -->
+                  <button
+                    id="idleStateBtn"
+                    type="button"
+                    class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-nitro-orange"
+                  >
+                    <div class="flex items-center gap-3.5 min-w-0">
+                      <!-- Turbocharger Icon Housing -->
+                      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-nitro-orange to-nitro-red flex items-center justify-center shadow-inner shadow-white/30 shrink-0">
+                        <svg class="w-7 h-7 text-white turbo-spin-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="8" />
+                          <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+                          <path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.34 6.34l2.12 2.12M15.54 15.54l2.12 2.12M17.66 6.34l-2.12 2.12M8.46 15.54l-2.12 2.12" stroke-linecap="round" />
+                        </svg>
+                      </div>
+
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span id="btnPrimaryLabel" class="font-display font-extrabold text-base sm:text-lg tracking-wider text-white truncate">
+                            DOWNLOAD APK
+                          </span>
+                        </div>
+                        <p id="btnMetaLabel" class="font-tech font-semibold text-xs sm:text-sm text-gray-300 tracking-wide mt-0.5 truncate">
+                          v2.4.1 &bull; Android 10+ (ARM64) &bull; 1.45 GB
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Micro RPM Equalizer Bars -->
+                    <div class="flex items-end gap-1 h-6 pr-1 shrink-0" aria-hidden="true">
+                      <span class="rpm-bar h-2"></span>
+                      <span class="rpm-bar h-3"></span>
+                      <span class="rpm-bar h-4"></span>
+                      <span class="rpm-bar h-2.5"></span>
+                      <span class="rpm-bar h-5"></span>
+                    </div>
+                  </button>
+
+                  <!-- STATE 2: DOWNLOADING PROGRESS VIEW -->
+                  <div id="downloadingStateView" class="hidden w-full px-4 sm:px-5 py-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <svg class="w-5 h-5 text-nitro-orange turbo-spin-fast shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                          <circle cx="12" cy="12" r="8" />
+                          <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+                          <path d="M12 4v3M12 17v3M4 12h3M17 12h3" stroke-linecap="round" />
+                        </svg>
+                        <span id="downloadingFilename" class="font-tech font-bold text-xs sm:text-sm text-white truncate">
+                          EngineWars_v2.4.1_arm64.apk
+                        </span>
+                      </div>
+
+                      <button
+                        id="cancelDownloadBtn"
+                        type="button"
+                        class="px-2.5 py-1.5 rounded-md text-xs font-tech font-bold uppercase tracking-wider bg-white/5 hover:bg-red-500/20 text-gray-300 hover:text-red-400 border border-white/10 hover:border-red-500/40 transition-colors cursor-pointer shrink-0"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+
+                    <!-- RPM Boost Progress Track with Pure CSS Trailing Sparks -->
+                    <div class="relative w-full h-3 rounded-full bg-carbon-950 border border-white/10 p-0.5 overflow-visible">
+                      <div id="nitroProgressBar" class="nitro-progress-fill relative h-full rounded-full" style="width: 0%;">
+                        <!-- Pure CSS Sparks attached to the leading edge of the progress fill -->
+                        <span class="css-spark trail-spark bg-amber-300 shadow-[0_0_6px_#ffae00]" style="right: 0; top: -2px; --tx: -14px; --ty: -16px;"></span>
+                        <span class="css-spark trail-spark bg-nitro-orange shadow-[0_0_6px_#ff5500]" style="right: 2px; top: 2px; --tx: -18px; --ty: 14px;"></span>
+                        <span class="css-spark trail-spark bg-red-400 shadow-[0_0_6px_#ff1e1e]" style="right: 0; top: 0; --tx: -10px; --ty: -20px;"></span>
+                      </div>
+                    </div>
+
+                    <!-- Telemetry Readout: MB/GB Counter, Speed & Percentage -->
+                    <div class="flex items-center justify-between text-xs font-tech font-semibold tracking-wider">
+                      <span id="downloadedCounter" class="text-gray-300">0 MB / 1.45 GB</span>
+                      <div class="flex items-center gap-3">
+                        <span id="downloadSpeed" class="text-nitro-amber">0.0 MB/s</span>
+                        <span id="downloadPercent" class="font-display font-bold text-white">0%</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- STATE 3: COMPLETED / INSTALL APK READY VIEW -->
+                  <div id="completedStateView" class="hidden w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
+                    <button
+                      id="installApkBtn"
+                      type="button"
+                      class="flex items-center gap-3.5 text-left cursor-pointer group focus:outline-none min-w-0"
+                    >
+                      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 shrink-0 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6 text-carbon-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                      <div class="min-w-0">
+                        <span id="completedPrimaryLabel" class="font-display font-extrabold text-base sm:text-lg tracking-wider text-cyan-300 block truncate">
+                          INSTALL APK
+                        </span>
+                        <span id="completedSubLabel" class="font-tech font-semibold text-xs sm:text-sm text-gray-300 tracking-wide block truncate">
+                          Tap to Launch Android Package Installer
+                        </span>
+                      </div>
+                    </button>
+
+                    <button
+                      id="resetDownloadBtn"
+                      type="button"
+                      title="Download Again"
+                      class="px-3 py-2 rounded-lg text-xs font-tech font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/10 transition-colors cursor-pointer shrink-0"
+                    >
+                      Re-Download
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+            <!-- Toast Notification Banner (Replaces native alert) -->
+            <div id="setupToast" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-cyan-950/70 border border-cyan-400/30 text-cyan-200 text-xs font-tech font-semibold tracking-wide flex items-center justify-between gap-2">
+              <span id="setupToastText" class="truncate">Opening Android Package Installer...</span>
+              <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-300 shrink-0">APK VERIFIED</span>
+            </div>
+
+            <!-- Android Hardware Specs & Checksum Footer -->
+            <div class="mt-5 pt-4 border-t border-white/5 space-y-2 text-[11px] font-tech text-gray-400">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5 text-emerald-400">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                  Play Protect &amp; SHA-256 Verified
+                </span>
+                <span id="channelReqLabel" class="text-gray-300">Vulkan / OpenGL ES 3.2</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-gray-500">
+                <span>Rec: Snapdragon 778G+ / Dimensity 8100</span>
+                <span>4 GB RAM &bull; Free-to-Play</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-6 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500 font-tech tracking-wider">
+    <p>&copy; 2026 ENGINE WARS MOBILE. ALL RIGHTS RESERVED.</p>
+    <div class="flex items-center gap-4">
+      <span>APK v2.4.1</span>
+      <span>&bull;</span>
+      <span>DEVICE COMPATIBILITY</span>
+      <span>&bull;</span>
+      <span>DISCORD</span>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       ANDROID DOWNLOAD STATE MACHINE & PURE CSS SPARK SPAWNER
+       ========================================================================== -->
+  <script>
+    (function () {
+      // Android Distribution Channels Configuration
+      const CHANNELS = {
+        apk: {
+          primaryLabel: 'DOWNLOAD APK',
+          metaLabel: 'v2.4.1 • Android 10+ (ARM64) • 1.45 GB',
+          sizeGB: 1.45,
+          filename: 'EngineWars_v2.4.1_arm64.apk',
+          req: 'Vulkan / OpenGL ES 3.2',
+          idleBadge: 'Signed APK',
+          completedTitle: 'INSTALL APK',
+          completedSub: 'Tap to Launch Android Package Installer',
+          toastMsg: 'Launching Android Package Installer for EngineWars_v2.4.1_arm64.apk...'
+        },
+        playstore: {
+          primaryLabel: 'GET ON GOOGLE PLAY',
+          metaLabel: 'v2.4.1 • Play Store Auto-Install • 1.45 GB',
+          sizeGB: 1.45,
+          filename: 'com.enginewars.mobile.racers (Play)',
+          req: 'Google Play Games Cloud Sync',
+          idleBadge: 'Play Store',
+          completedTitle: 'OPEN IN PLAY STORE',
+          completedSub: 'Tap to Complete Store Verification',
+          toastMsg: 'Redirecting to Google Play Store listing for ENGINE WARS...'
+        }
+      };
+
+      let currentChannelKey = 'apk';
+      let downloadInterval = null;
+      let downloadProgress = 0; // 0 to 100
+      let isDownloading = false;
+
+      // DOM Elements
+      const nitroBtnShell = document.getElementById('nitroBtnShell');
+      const cssSparkStage = document.getElementById('cssSparkStage');
+      const idleStateBtn = document.getElementById('idleStateBtn');
+      const downloadingStateView = document.getElementById('downloadingStateView');
+      const completedStateView = document.getElementById('completedStateView');
+      const flashOverlay = document.getElementById('flashOverlay');
+
+      const btnPrimaryLabel = document.getElementById('btnPrimaryLabel');
+      const btnMetaLabel = document.getElementById('btnMetaLabel');
+      const downloadingFilename = document.getElementById('downloadingFilename');
+      const nitroProgressBar = document.getElementById('nitroProgressBar');
+      const downloadedCounter = document.getElementById('downloadedCounter');
+      const downloadSpeed = document.getElementById('downloadSpeed');
+      const downloadPercent = document.getElementById('downloadPercent');
+      const channelReqLabel = document.getElementById('channelReqLabel');
+      const statusBadge = document.getElementById('statusBadge');
+
+      const completedPrimaryLabel = document.getElementById('completedPrimaryLabel');
+      const completedSubLabel = document.getElementById('completedSubLabel');
+
+      const cancelDownloadBtn = document.getElementById('cancelDownloadBtn');
+      const installApkBtn = document.getElementById('installApkBtn');
+      const resetDownloadBtn = document.getElementById('resetDownloadBtn');
+      const setupToast = document.getElementById('setupToast');
+      const setupToastText = document.getElementById('setupToastText');
+      const channelTabs = document.querySelectorAll('.channel-tab');
+
+      // ========================================================================
+      // PURE CSS DOM SPARK BURST HELPER (Lightweight & Mobile-Friendly)
+      // ========================================================================
+      function triggerCssSparkBurst(count, originXPercent = 50, palette = ['#ffae00', '#ff5500', '#ff1e1e']) {
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement('span');
+          const angle = Math.random() * Math.PI * 2;
+          const distance = 22 + Math.random() * 48;
+          const tx = Math.cos(angle) * distance;
+          const ty = Math.sin(angle) * distance - 10;
+          const color = palette[Math.floor(Math.random() * palette.length)];
+          const duration = (0.45 + Math.random() * 0.35).toFixed(2) + 's';
+
+          spark.className = 'css-spark spark-active';
+          spark.style.left = `calc(${originXPercent}% + ${(Math.random() - 0.5) * 24}px)`;
+          spark.style.top = `calc(50% + ${(Math.random() - 0.5) * 16}px)`;
+          spark.style.backgroundColor = color;
+          spark.style.boxShadow = `0 0 8px ${color}`;
+          spark.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+          spark.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+          spark.style.setProperty('--dur', duration);
+
+          spark.addEventListener('animationend', () => spark.remove(), { once: true });
+          fragment.appendChild(spark);
+        }
+
+        cssSparkStage.appendChild(fragment);
+      }
+
+      // ========================================================================
+      // ANDROID CHANNEL SWITCHING (APK vs GOOGLE PLAY)
+      // ========================================================================
+      function selectChannel(key) {
+        if (isDownloading) return;
+        currentChannelKey = key;
+        const data = CHANNELS[key];
+
+        channelTabs.forEach((tab) => {
+          const isSelected = tab.dataset.channel === key;
+          if (isSelected) {
+            tab.classList.add('active', 'bg-carbon-800', 'text-white', 'border-white/10', 'shadow');
+            tab.classList.remove('text-gray-400', 'border-transparent');
+          } else {
+            tab.classList.remove('active', 'bg-carbon-800', 'text-white', 'border-white/10', 'shadow');
+            tab.classList.add('text-gray-400', 'border-transparent');
+          }
+        });
+
+        resetToIdleState();
+
+        btnPrimaryLabel.textContent = data.primaryLabel;
+        btnMetaLabel.textContent = data.metaLabel;
+        downloadingFilename.textContent = data.filename;
+        channelReqLabel.textContent = data.req;
+        completedPrimaryLabel.textContent = data.completedTitle;
+        completedSubLabel.textContent = data.completedSub;
+      }
+
+      channelTabs.forEach((tab) => {
+        tab.addEventListener('click', () => selectChannel(tab.dataset.channel));
+      });
+
+      // ========================================================================
+      // STATE TRANSITIONS: IDLE -> DOWNLOADING -> COMPLETED
+      // ========================================================================
+      function startDownload() {
+        if (isDownloading) return;
+        isDownloading = true;
+        downloadProgress = 0;
+
+        const data = CHANNELS[currentChannelKey];
+
+        nitroBtnShell.classList.add('is-downloading');
+        nitroBtnShell.classList.remove('is-complete');
+        idleStateBtn.classList.add('hidden');
+        completedStateView.classList.add('hidden');
+        downloadingStateView.classList.remove('hidden');
+        setupToast.classList.add('hidden');
+
+        statusBadge.textContent = 'Downloading...';
+        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-tech font-bold uppercase tracking-wider bg-nitro-orange/15 text-nitro-amber border border-nitro-orange/30';
+
+        // Initial ignition burst of pure CSS nitro sparks
+        triggerCssSparkBurst(14, 22);
+
+        downloadInterval = setInterval(() => {
+          const surge = 2.1 + Math.random() * 3.4;
+          downloadProgress = Math.min(100, downloadProgress + surge);
+
+          const downloadedGB = data.sizeGB * (downloadProgress / 100);
+          const formattedDownloaded = downloadedGB < 1
+            ? `${Math.round(downloadedGB * 1024)} MB`
+            : `${downloadedGB.toFixed(2)} GB`;
+
+          const currentSpeedMBs = (34 + Math.random() * 26).toFixed(1);
+
+          nitroProgressBar.style.width = `${downloadProgress.toFixed(1)}%`;
+          downloadedCounter.textContent = `${formattedDownloaded} / ${data.sizeGB.toFixed(2)} GB`;
+          downloadSpeed.textContent = `${currentSpeedMBs} MB/s`;
+          downloadPercent.textContent = `${Math.floor(downloadProgress)}%`;
+
+          if (downloadProgress >= 100) {
+            completeDownload();
+          }
+        }, 95);
+      }
+
+      function completeDownload() {
+        clearInterval(downloadInterval);
+        isDownloading = false;
+
+        nitroBtnShell.classList.remove('is-downloading');
+        nitroBtnShell.classList.add('is-complete');
+
+        downloadingStateView.classList.add('hidden');
+        completedStateView.classList.remove('hidden');
+
+        // Trigger celebratory flash & electric-cyan CSS spark burst
+        flashOverlay.classList.remove('hidden');
+        flashOverlay.classList.remove('completion-flash');
+        void flashOverlay.offsetWidth;
+        flashOverlay.classList.add('completion-flash');
+
+        triggerCssSparkBurst(18, 50, ['#00f0ff', '#38bdf8', '#ffffff']);
+
+        statusBadge.textContent = 'APK Ready';
+        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-tech font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-400/30';
+      }
+
+      function resetToIdleState() {
+        clearInterval(downloadInterval);
+        isDownloading = false;
+        downloadProgress = 0;
+
+        const data = CHANNELS[currentChannelKey];
+
+        nitroProgressBar.style.width = '0%';
+        nitroBtnShell.classList.remove('is-downloading', 'is-complete');
+
+        downloadingStateView.classList.add('hidden');
+        completedStateView.classList.add('hidden');
+        idleStateBtn.classList.remove('hidden');
+        setupToast.classList.add('hidden');
+
+        statusBadge.textContent = data.idleBadge;
+        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-tech font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/25';
+      }
+
+      // Event Listeners
+      idleStateBtn.addEventListener('click', startDownload);
+      cancelDownloadBtn.addEventListener('click', resetToIdleState);
+      resetDownloadBtn.addEventListener('click', resetToIdleState);
+
+      installApkBtn.addEventListener('click', () => {
+        const data = CHANNELS[currentChannelKey];
+        setupToastText.textContent = data.toastMsg;
+        setupToast.classList.remove('hidden');
+        triggerCssSparkBurst(12, 30, ['#00f0ff', '#ffffff']);
+      });
+    })();
+  </script>
+</body>
+</html>
