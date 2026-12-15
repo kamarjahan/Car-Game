@@ -445,10 +445,14 @@
                   <!-- Completion Flash Overlay -->
                   <div id="flashOverlay" class="hidden absolute inset-0 bg-nitro-cyan pointer-events-none z-20"></div>
 
-                  <!-- STATE 1: IDLE BUTTON -->
-                  <button
+                  <!-- STATE 1: IDLE BUTTON (Real Semantic <a> Link so Browsers Allow Trusted Download) -->
+                  <a
                     id="idleStateBtn"
-                    type="button"
+                    href="https://github.com/kamarjahan/Car-Game/releases/download/v1car/EngineWars-dev.apk"
+                    download="EngineWars-dev.apk"
+                    target="_top"
+                    rel="noopener noreferrer"
+                    role="button"
                     class="w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-nitro-orange"
                   >
                     <div class="flex items-center gap-3.5 min-w-0">
@@ -481,7 +485,7 @@
                       <span class="rpm-bar h-2.5"></span>
                       <span class="rpm-bar h-5"></span>
                     </div>
-                  </button>
+                  </a>
 
                   <!-- STATE 2: DOWNLOADING PROGRESS VIEW -->
                   <div id="downloadingStateView" class="hidden w-full px-4 sm:px-5 py-4 space-y-2.5">
@@ -528,9 +532,12 @@
 
                   <!-- STATE 3: COMPLETED / INSTALL APK READY VIEW -->
                   <div id="completedStateView" class="hidden w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
-                    <button
+                    <a
                       id="installApkBtn"
-                      type="button"
+                      href="https://github.com/kamarjahan/Car-Game/releases/download/v1car/EngineWars-dev.apk"
+                      download="EngineWars-dev.apk"
+                      target="_top"
+                      rel="noopener noreferrer"
                       class="flex items-center gap-3.5 text-left cursor-pointer group focus:outline-none min-w-0"
                     >
                       <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 shrink-0 group-hover:scale-105 transition-transform">
@@ -546,13 +553,15 @@
                           EngineWars-dev.apk &bull; Tap if prompt didn't open
                         </span>
                       </div>
-                    </button>
+                    </a>
 
                     <a
                       id="resetDownloadBtn"
                       href="https://github.com/kamarjahan/Car-Game/releases/download/v1car/EngineWars-dev.apk"
                       download="EngineWars-dev.apk"
-                      title="Direct Re-Download APK"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open Direct APK Download"
                       class="px-3 py-2 rounded-lg text-xs font-tech font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/10 transition-colors cursor-pointer shrink-0"
                     >
                       Re-Download
@@ -563,81 +572,27 @@
               </div>
             </div>
 
+            <!-- Always-Visible Direct Fallback Link for Strict Sandboxed Previews & WebViews -->
+            <div class="mt-3 flex items-center justify-between gap-2 px-1 text-xs font-tech">
+              <span class="text-gray-400">Mirror: <span class="text-gray-300">GitHub Releases (v1car)</span></span>
+              <a
+                href="https://github.com/kamarjahan/Car-Game/releases/download/v1car/EngineWars-dev.apk"
+                download="EngineWars-dev.apk"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-nitro-amber hover:text-white underline underline-offset-4 font-semibold tracking-wide transition-colors"
+              >
+                <span>Direct Download: EngineWars-dev.apk</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+                </svg>
+              </a>
+            </div>
+
             <!-- Toast Notification Banner (Replaces native alert) -->
             <div id="setupToast" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-cyan-950/70 border border-cyan-400/30 text-cyan-200 text-xs font-tech font-semibold tracking-wide flex items-center justify-between gap-2">
               <span id="setupToastText" class="truncate">Downloading EngineWars-dev.apk from GitHub Releases...</span>
-              <a href="https://github.com/kamarjahan/Car-Game/releases/download/v1car/EngineWars-dev.apk" download="EngineWars-dev.apk" class="text-[10px] uppercase px-2 py-0.5 rounded bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 shrink-0 transition-colors">DIRECT LINK</a>
-            </div>
-
-                      <button
-                        id="cancelDownloadBtn"
-                        type="button"
-                        class="px-2.5 py-1.5 rounded-md text-xs font-tech font-bold uppercase tracking-wider bg-white/5 hover:bg-red-500/20 text-gray-300 hover:text-red-400 border border-white/10 hover:border-red-500/40 transition-colors cursor-pointer shrink-0"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-
-                    <!-- RPM Boost Progress Track with Pure CSS Trailing Sparks -->
-                    <div class="relative w-full h-3 rounded-full bg-carbon-950 border border-white/10 p-0.5 overflow-visible">
-                      <div id="nitroProgressBar" class="nitro-progress-fill relative h-full rounded-full" style="width: 0%;">
-                        <!-- Pure CSS Sparks attached to the leading edge of the progress fill -->
-                        <span class="css-spark trail-spark bg-amber-300 shadow-[0_0_6px_#ffae00]" style="right: 0; top: -2px; --tx: -14px; --ty: -16px;"></span>
-                        <span class="css-spark trail-spark bg-nitro-orange shadow-[0_0_6px_#ff5500]" style="right: 2px; top: 2px; --tx: -18px; --ty: 14px;"></span>
-                        <span class="css-spark trail-spark bg-red-400 shadow-[0_0_6px_#ff1e1e]" style="right: 0; top: 0; --tx: -10px; --ty: -20px;"></span>
-                      </div>
-                    </div>
-
-                    <!-- Telemetry Readout: MB/GB Counter, Speed & Percentage -->
-                    <div class="flex items-center justify-between text-xs font-tech font-semibold tracking-wider">
-                      <span id="downloadedCounter" class="text-gray-300">0 MB / 1.45 GB</span>
-                      <div class="flex items-center gap-3">
-                        <span id="downloadSpeed" class="text-nitro-amber">0.0 MB/s</span>
-                        <span id="downloadPercent" class="font-display font-bold text-white">0%</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- STATE 3: COMPLETED / INSTALL APK READY VIEW -->
-                  <div id="completedStateView" class="hidden w-full px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
-                    <button
-                      id="installApkBtn"
-                      type="button"
-                      class="flex items-center gap-3.5 text-left cursor-pointer group focus:outline-none min-w-0"
-                    >
-                      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 shrink-0 group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6 text-carbon-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </div>
-                      <div class="min-w-0">
-                        <span id="completedPrimaryLabel" class="font-display font-extrabold text-base sm:text-lg tracking-wider text-cyan-300 block truncate">
-                          INSTALL APK
-                        </span>
-                        <span id="completedSubLabel" class="font-tech font-semibold text-xs sm:text-sm text-gray-300 tracking-wide block truncate">
-                          Tap to Launch Android Package Installer
-                        </span>
-                      </div>
-                    </button>
-
-                    <button
-                      id="resetDownloadBtn"
-                      type="button"
-                      title="Download Again"
-                      class="px-3 py-2 rounded-lg text-xs font-tech font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white border border-white/10 transition-colors cursor-pointer shrink-0"
-                    >
-                      Re-Download
-                    </button>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-
-            <!-- Toast Notification Banner (Replaces native alert) -->
-            <div id="setupToast" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-cyan-950/70 border border-cyan-400/30 text-cyan-200 text-xs font-tech font-semibold tracking-wide flex items-center justify-between gap-2">
-              <span id="setupToastText" class="truncate">Opening Android Package Installer...</span>
-              <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-300 shrink-0">APK VERIFIED</span>
+              <a href="https://github.com/kamarjahan/Car-Game/releases/download/v1car/EngineWars-dev.apk" download="EngineWars-dev.apk" target="_blank" rel="noopener noreferrer" class="text-[10px] uppercase px-2 py-0.5 rounded bg-cyan-400/20 hover:bg-cyan-400/30 text-cyan-300 shrink-0 transition-colors">OPEN TAB</a>
             </div>
 
             <!-- Android Hardware Specs & Checksum Footer -->
@@ -711,33 +666,127 @@
       };
 
       let currentChannelKey = 'apk';
-// ... existing code ... -->
+      let isDownloading = false;
+      let downloadProgress = 0;
+      let downloadInterval = null;
+
+      // DOM References
+      const channelTabs = document.querySelectorAll('.channel-tab');
+      const nitroBtnShell = document.getElementById('nitroBtnShell');
+      const idleStateBtn = document.getElementById('idleStateBtn');
+      const downloadingStateView = document.getElementById('downloadingStateView');
+      const completedStateView = document.getElementById('completedStateView');
+      const flashOverlay = document.getElementById('flashOverlay');
+      const cssSparkStage = document.getElementById('cssSparkStage');
+
+      const btnPrimaryLabel = document.getElementById('btnPrimaryLabel');
+      const btnMetaLabel = document.getElementById('btnMetaLabel');
+      const statusBadge = document.getElementById('statusBadge');
+      const channelReqLabel = document.getElementById('channelReqLabel');
+
+      const downloadingFilename = document.getElementById('downloadingFilename');
+      const nitroProgressBar = document.getElementById('nitroProgressBar');
+      const downloadedCounter = document.getElementById('downloadedCounter');
+      const downloadSpeed = document.getElementById('downloadSpeed');
+      const downloadPercent = document.getElementById('downloadPercent');
+      const cancelDownloadBtn = document.getElementById('cancelDownloadBtn');
+
+      const installApkBtn = document.getElementById('installApkBtn');
+      const completedPrimaryLabel = document.getElementById('completedPrimaryLabel');
+      const completedSubLabel = document.getElementById('completedSubLabel');
+      const resetDownloadBtn = document.getElementById('resetDownloadBtn');
+
+      const setupToast = document.getElementById('setupToast');
+      const setupToastText = document.getElementById('setupToastText');
+
       // ========================================================================
-      // DIRECT APK DOWNLOAD TRIGGER (HIDDEN ANCHOR CLICK)
+      // PURE CSS NITRO SPARK SPAWNER (Zero Canvas Overhead)
       // ========================================================================
-      function triggerDirectApkDownload() {
-        const link = document.createElement('a');
-        link.href = DIRECT_APK_URL;
-        link.setAttribute('download', 'EngineWars-dev.apk');
-        link.rel = 'noopener noreferrer';
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+      function triggerCssSparkBurst(count = 14, originPercentX = 25, colors = ['#ffae00', '#ff5500', '#ff1e1e', '#ffffff']) {
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement('span');
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 24 + Math.random() * 44;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 12;
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          const dur = (0.45 + Math.random() * 0.35).toFixed(2) + 's';
+
+          spark.className = 'css-spark spark-active';
+          spark.style.left = `${originPercentX + (Math.random() * 14 - 7)}%`;
+          spark.style.top = `${35 + Math.random() * 30}%`;
+          spark.style.backgroundColor = color;
+          spark.style.boxShadow = `0 0 8px ${color}`;
+          spark.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+          spark.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+          spark.style.setProperty('--dur', dur);
+
+          cssSparkStage.appendChild(spark);
+          setTimeout(() => spark.remove(), 850);
+        }
+      }
+
+      // ========================================================================
+      // CHANNEL SWITCHER (Android APK vs Google Play)
+      // ========================================================================
+      function applyChannelUI(key) {
+        const data = CHANNELS[key];
+        currentChannelKey = key;
+
+        channelTabs.forEach((tab) => {
+          const active = tab.dataset.channel === key;
+          tab.classList.toggle('bg-carbon-800', active);
+          tab.classList.toggle('text-white', active);
+          tab.classList.toggle('border-white/10', active);
+          tab.classList.toggle('shadow', active);
+          tab.classList.toggle('text-gray-400', !active);
+          tab.classList.toggle('border-transparent', !active);
+        });
+
+        btnPrimaryLabel.textContent = data.primaryLabel;
+        btnMetaLabel.textContent = data.metaLabel;
+        downloadingFilename.textContent = data.filename;
+        channelReqLabel.textContent = data.req;
+        completedPrimaryLabel.textContent = data.completedTitle;
+        completedSubLabel.textContent = data.completedSub;
+
+        if (!isDownloading && completedStateView.classList.contains('hidden')) {
+          statusBadge.textContent = data.idleBadge;
+        }
+      }
+
+      channelTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          if (isDownloading) resetToIdleState();
+          applyChannelUI(tab.dataset.channel);
+        });
+      });
+
+      // ========================================================================
+      // SANDBOXED IFRAME / WEBVIEW FALLBACK NAVIGATION
+      // ========================================================================
+      function ensureSandboxDownloadFallback() {
+        // Inside strict cross-origin sandboxed iframes, target="_top" can be blocked
+        // unless allow-top-navigation-by-user-activation is present. Opening _blank
+        // during the same user gesture ensures the file still downloads cleanly.
+        try {
+          if (window.self !== window.top) {
+            window.open(DIRECT_APK_URL, '_blank', 'noopener,noreferrer');
+          }
+        } catch (err) {
+          window.open(DIRECT_APK_URL, '_blank', 'noopener,noreferrer');
+        }
       }
 
       // ========================================================================
       // STATE TRANSITIONS: IDLE -> DOWNLOADING -> COMPLETED
       // ========================================================================
-      function startDownload() {
+      function startDownloadAnimation() {
         if (isDownloading) return;
         isDownloading = true;
         downloadProgress = 0;
 
         const data = CHANNELS[currentChannelKey];
-
-        // Trigger the actual GitHub APK download immediately on user click
-        triggerDirectApkDownload();
 
         nitroBtnShell.classList.add('is-downloading');
         nitroBtnShell.classList.remove('is-complete');
@@ -773,18 +822,67 @@
       }
 
       function completeDownload() {
-// ... existing code ... -->
-      // Event Listeners
-      idleStateBtn.addEventListener('click', startDownload);
+        clearInterval(downloadInterval);
+        downloadInterval = null;
+        isDownloading = false;
+
+        nitroBtnShell.classList.remove('is-downloading');
+        nitroBtnShell.classList.add('is-complete');
+
+        downloadingStateView.classList.add('hidden');
+        completedStateView.classList.remove('hidden');
+
+        statusBadge.textContent = 'APK Ready';
+        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-tech font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-400/30';
+
+        // Celebratory flash & cyan CSS spark burst
+        flashOverlay.classList.remove('hidden');
+        flashOverlay.classList.remove('completion-flash');
+        void flashOverlay.offsetWidth;
+        flashOverlay.classList.add('completion-flash');
+
+        triggerCssSparkBurst(22, 50, ['#00f0ff', '#00aaff', '#ffffff']);
+      }
+
+      function resetToIdleState() {
+        if (downloadInterval) {
+          clearInterval(downloadInterval);
+          downloadInterval = null;
+        }
+        isDownloading = false;
+        downloadProgress = 0;
+
+        nitroBtnShell.classList.remove('is-downloading', 'is-complete');
+        downloadingStateView.classList.add('hidden');
+        completedStateView.classList.add('hidden');
+        idleStateBtn.classList.remove('hidden');
+        setupToast.classList.add('hidden');
+
+        nitroProgressBar.style.width = '0%';
+        downloadedCounter.textContent = 'Fetching EngineWars-dev.apk...';
+        downloadPercent.textContent = '0%';
+
+        const data = CHANNELS[currentChannelKey];
+        statusBadge.textContent = data.idleBadge;
+        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-tech font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/25';
+      }
+
+      // Event Listeners: Do NOT call e.preventDefault() on idleStateBtn or installApkBtn
+      // so the browser treats the click on the real <a> href as a trusted user gesture.
+      idleStateBtn.addEventListener('click', () => {
+        ensureSandboxDownloadFallback();
+        startDownloadAnimation();
+      });
+
       cancelDownloadBtn.addEventListener('click', resetToIdleState);
-      resetDownloadBtn.addEventListener('click', (e) => {
-        e.preventDefault();
+
+      resetDownloadBtn.addEventListener('click', () => {
         resetToIdleState();
-        startDownload();
+        startDownloadAnimation();
       });
 
       installApkBtn.addEventListener('click', () => {
-        triggerDirectApkDownload();
+        ensureSandboxDownloadFallback();
         setupToastText.textContent = 'Re-triggering EngineWars-dev.apk download — check your Android notifications bar to install.';
         setupToast.classList.remove('hidden');
         triggerCssSparkBurst(12, 30, ['#00f0ff', '#ffffff']);
